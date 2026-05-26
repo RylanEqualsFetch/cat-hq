@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Benson Cat HQ</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #F7F0E6;
+    --warm-white: #FDF8F2;
+    --tan: #E8D9C4;
+    --brown: #8B6F47;
+    --dark-brown: #4A3728;
+    --rust: #C4622D;
+    --sage: #7A9E7E;
+    --muted-gold: #C9A84C;
+    --soft-red: #D45C4A;
+    --slate-blue: #5B7FA6;
+    --light-sage: #EAF2EB;
+    --card-shadow: 0 4px 24px rgba(74,55,40,0.10);
+    --radius: 18px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background-color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    color: var(--dark-brown);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at 10% 20%, rgba(201,168,76,0.07) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(122,158,126,0.08) 0%, transparent 50%);
+  }
+  .header {
+    background: var(--dark-brown);
+    padding: 16px 28px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 16px rgba(74,55,40,0.25);
+  }
+  .header-left { display: flex; align-items: center; gap: 12px; }
+  .header-paw { font-size: 26px; }
+  .header-title { font-family: 'Playfair Display', serif; font-size: 22px; font-weight: 900; color: var(--cream); }
+  .header-subtitle { font-size: 11px; color: var(--tan); font-weight: 300; letter-spacing: 0.5px; text-transform: uppercase; }
+  .header-date { color: var(--tan); font-size: 12px; text-align: right; line-height: 1.5; }
+  .tabs {
+    display: flex;
+    background: var(--dark-brown);
+    padding: 0 28px;
+    border-top: 1px solid rgba(255,255,255,0.08);
+    overflow-x: auto;
+  }
+  .tab {
+    padding: 11px 20px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--tan);
+    cursor: pointer;
+    border: none;
+    background: none;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+  .tab.active { color: var(--cream); border-bottom-color: var(--muted-gold); }
+  .tab:hover:not(.active) { color: var(--cream); }
+  .content { padding: 24px 28px; max-width: 1400px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--dark-brown);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title::after { content: ''; flex: 1; height: 1px; background: var(--tan); }
+
+  /* AVATAR */
+  .avatar-circle {
+    width: 56px; height: 56px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: var(--tan);
+    flex-shrink: 0;
+    border: 2px solid var(--tan);
+  }
+  .avatar-circle svg { width: 100%; height: 100%; }
+  .avatar-circle.large { width: 72px; height: 72px; }
+  .avatar-circle.small { width: 40px; height: 40px; }
+  .avatar-circle.xlarge { width: 90px; height: 90px; border-width: 3px; }
+
+  /* TODAY TAB */
+  .feeding-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(272px, 1fr));
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .cat-card {
+    background: var(--warm-white);
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--card-shadow);
+    border: 1.5px solid var(--tan);
+    transition: transform 0.15s, box-shadow 0.15s;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease both;
+  }
+  .cat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--brown); }
+  .cat-card.urgent::before { background: var(--soft-red); }
+  .cat-card.caution::before { background: var(--muted-gold); }
+  .cat-card.good::before { background: var(--sage); }
+  .cat-card.kitten::before { background: var(--slate-blue); }
+  .cat-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(74,55,40,0.14); }
+  .cat-header { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 10px; gap: 10px; }
+  .cat-info { flex: 1; }
+  .cat-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--dark-brown); }
+  .cat-meta { font-size: 11px; color: var(--brown); margin-top: 1px; }
+  .status-badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+  .badge-urgent { background: #FDECEA; color: var(--soft-red); }
+  .badge-caution { background: #FEF9EC; color: #A07A1A; }
+  .badge-good { background: var(--light-sage); color: #3D7042; }
+  .badge-kitten { background: #EBF2FA; color: var(--slate-blue); }
+  .cat-note { font-size: 11px; color: var(--brown); font-style: italic; margin-bottom: 12px; line-height: 1.5; padding: 7px 9px; background: var(--cream); border-radius: 8px; border-left: 3px solid var(--tan); }
+  .meal-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .meal-slot {
+    border-radius: 10px; border: 1.5px solid var(--tan); padding: 9px 10px;
+    cursor: pointer; transition: all 0.2s; text-align: center; background: var(--cream); user-select: none;
+  }
+  .meal-slot:hover { border-color: var(--brown); background: var(--warm-white); }
+  .meal-slot.fed { background: var(--light-sage); border-color: var(--sage); cursor: default; }
+  .slot-label { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--brown); margin-bottom: 3px; }
+  .slot-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+  .slot-time { font-size: 10px; color: var(--brown); font-weight: 500; }
+  .slot-fed-by { font-size: 10px; color: #3D7042; font-weight: 600; margin-top: 2px; }
+  .meal-slot-full { grid-column: 1 / -1; }
+  .portion-bar { margin-top: 10px; display: flex; align-items: center; gap: 7px; }
+  .portion-label { font-size: 10px; color: var(--brown); font-weight: 500; white-space: nowrap; }
+  .portion-track { flex: 1; height: 5px; background: var(--tan); border-radius: 3px; overflow: hidden; }
+  .portion-fill { height: 100%; border-radius: 3px; background: var(--sage); }
+  .portion-fill.caution { background: var(--muted-gold); }
+  .portion-fill.urgent { background: var(--soft-red); }
+  .room-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; color: var(--slate-blue); font-weight: 500; margin-top: 8px; padding: 2px 7px; background: #EBF2FA; border-radius: 20px; }
+
+  /* STREAKS */
+  .streak-row { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .streak-card { background: var(--dark-brown); color: var(--cream); border-radius: 14px; padding: 12px 16px; flex: 1; min-width: 120px; text-align: center; }
+  .streak-top { display: flex; align-items: center; justify-content: center; gap: 8px; margin-bottom: 6px; }
+  .streak-name { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--tan); font-weight: 500; }
+  .streak-number { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--muted-gold); line-height: 1; }
+  .streak-label { font-size: 10px; color: var(--tan); }
+  .streak-dots { margin-top: 5px; display: flex; justify-content: center; gap: 3px; }
+  .streak-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(255,255,255,0.15); }
+  .streak-dot.filled { background: var(--muted-gold); }
+
+  /* LOG */
+  .feed-log { background: var(--warm-white); border-radius: var(--radius); padding: 18px; box-shadow: var(--card-shadow); border: 1.5px solid var(--tan); margin-top: 20px; }
+  .log-entry { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--cream); font-size: 12px; }
+  .log-entry:last-child { border-bottom: none; }
+  .log-who { font-weight: 600; color: var(--rust); min-width: 52px; }
+  .log-action { color: var(--dark-brown); flex: 1; }
+  .log-time { color: var(--brown); font-size: 10px; }
+  .log-empty { color: var(--brown); font-style: italic; font-size: 13px; text-align: center; padding: 12px; }
+
+  /* PLAN TAB */
+  .plan-hero { background: var(--dark-brown); border-radius: var(--radius); padding: 28px; margin-bottom: 24px; color: var(--cream); position: relative; overflow: hidden; }
+  .plan-hero::before { content: '🐱'; position: absolute; right: 20px; top: 50%; transform: translateY(-50%); font-size: 70px; opacity: 0.1; }
+  .plan-hero-title { font-family: 'Playfair Display', serif; font-size: 24px; font-weight: 900; margin-bottom: 8px; }
+  .plan-hero-sub { font-size: 14px; color: var(--tan); max-width: 580px; line-height: 1.6; }
+  .plan-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 24px; }
+  @media (max-width: 700px) { .plan-grid { grid-template-columns: 1fr; } }
+  .info-card { background: var(--warm-white); border-radius: var(--radius); padding: 20px; box-shadow: var(--card-shadow); border: 1.5px solid var(--tan); }
+  .info-card-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--dark-brown); margin-bottom: 12px; display: flex; align-items: center; gap: 7px; }
+  .info-list { list-style: none; }
+  .info-list li { padding: 6px 0; font-size: 12px; color: var(--dark-brown); border-bottom: 1px solid var(--cream); display: flex; gap: 7px; line-height: 1.5; }
+  .info-list li:last-child { border-bottom: none; }
+  .info-list li::before { content: '→'; color: var(--rust); font-weight: 600; flex-shrink: 0; }
+  .warning-card { background: #FEF3F0; border: 1.5px solid #F0C4B8; border-radius: var(--radius); padding: 20px; margin-bottom: 24px; }
+  .warning-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--soft-red); margin-bottom: 8px; display: flex; align-items: center; gap: 7px; }
+  .warning-text { font-size: 12px; color: var(--dark-brown); line-height: 1.7; }
+  .warning-text strong { color: var(--soft-red); }
+  .timeline { display: flex; flex-direction: column; margin-bottom: 24px; }
+  .phase { display: flex; gap: 16px; }
+  .phase-connector { display: flex; flex-direction: column; align-items: center; flex-shrink: 0; width: 32px; }
+  .phase-dot { width: 32px; height: 32px; border-radius: 50%; background: var(--dark-brown); color: var(--cream); display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-weight: 700; font-size: 14px; flex-shrink: 0; z-index: 1; }
+  .phase-line { width: 2px; flex: 1; background: var(--tan); min-height: 16px; }
+  .phase-body { background: var(--warm-white); border-radius: var(--radius); padding: 18px; box-shadow: var(--card-shadow); border: 1.5px solid var(--tan); flex: 1; margin-bottom: 14px; }
+  .phase-title { font-family: 'Playfair Display', serif; font-size: 15px; font-weight: 700; color: var(--dark-brown); margin-bottom: 3px; }
+  .phase-duration { font-size: 10px; color: var(--rust); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px; }
+  .phase-items { font-size: 12px; color: var(--dark-brown); line-height: 1.8; }
+  .phase-items li { margin-left: 14px; }
+
+  /* CATS TAB */
+  .cat-profiles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .profile-card { background: var(--warm-white); border-radius: var(--radius); padding: 18px; box-shadow: var(--card-shadow); border: 1.5px solid var(--tan); }
+  .profile-header { display: flex; align-items: center; gap: 14px; margin-bottom: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--tan); }
+  .profile-name { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--dark-brown); }
+  .profile-breed { font-size: 11px; color: var(--brown); }
+  .profile-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px; }
+  .profile-stat { background: var(--cream); border-radius: 7px; padding: 7px 9px; }
+  .stat-label { font-size: 9px; color: var(--brown); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; }
+  .stat-value { font-size: 13px; font-weight: 600; color: var(--dark-brown); margin-top: 1px; }
+  .profile-goal { font-size: 12px; color: var(--dark-brown); line-height: 1.6; padding: 9px; background: var(--light-sage); border-radius: 8px; }
+  .profile-goal strong { color: #3D7042; }
+
+  /* ROLES TAB */
+  .roles-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; margin-bottom: 24px; }
+  .role-card { background: var(--warm-white); border-radius: var(--radius); padding: 18px; box-shadow: var(--card-shadow); border: 1.5px solid var(--tan); text-align: center; }
+  .role-avatar-wrap { display: flex; justify-content: center; margin-bottom: 10px; }
+  .role-name { font-family: 'Playfair Display', serif; font-size: 17px; font-weight: 700; color: var(--dark-brown); margin-bottom: 10px; }
+  .role-tasks { list-style: none; text-align: left; }
+  .role-tasks li { font-size: 11px; color: var(--dark-brown); padding: 5px 0; border-bottom: 1px solid var(--cream); display: flex; gap: 5px; line-height: 1.4; }
+  .role-tasks li:last-child { border-bottom: none; }
+  .role-tasks li::before { content: '✓'; color: var(--sage); font-weight: 700; flex-shrink: 0; }
+
+  /* MODAL */
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(74,55,40,0.6); z-index: 200; align-items: center; justify-content: center; padding: 20px; }
+  .modal-overlay.open { display: flex; }
+  .modal { background: var(--warm-white); border-radius: var(--radius); padding: 24px; max-width: 360px; width: 100%; box-shadow: 0 20px 60px rgba(74,55,40,0.3); }
+  .modal-title { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 700; color: var(--dark-brown); margin-bottom: 14px; text-align: center; }
+  .modal-question { font-size: 13px; color: var(--dark-brown); margin-bottom: 14px; text-align: center; }
+  .person-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-bottom: 12px; }
+  .person-btn { padding: 12px 8px; border-radius: 12px; border: 2px solid var(--tan); background: var(--cream); cursor: pointer; font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: var(--dark-brown); transition: all 0.15s; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .person-btn:hover { border-color: var(--brown); background: var(--warm-white); }
+  .modal-cancel { width: 100%; padding: 9px; border: none; background: none; color: var(--brown); cursor: pointer; font-size: 12px; font-family: 'DM Sans', sans-serif; }
+
+  /* TOAST */
+  .toast { position: fixed; bottom: 20px; right: 20px; background: var(--dark-brown); color: var(--cream); padding: 10px 18px; border-radius: 12px; font-size: 13px; font-weight: 500; box-shadow: 0 8px 24px rgba(74,55,40,0.3); z-index: 300; transform: translateY(70px); opacity: 0; transition: all 0.3s; }
+  .toast.show { transform: translateY(0); opacity: 1; }
+
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .cat-card:nth-child(2) { animation-delay: 0.05s; }
+  .cat-card:nth-child(3) { animation-delay: 0.10s; }
+  .cat-card:nth-child(4) { animation-delay: 0.15s; }
+  .cat-card:nth-child(5) { animation-delay: 0.20s; }
+  .cat-card:nth-child(6) { animation-delay: 0.25s; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-left">
+    <span class="header-paw">🐾</span>
+    <div>
+      <div class="header-title">Benson Cat HQ</div>
+      <div class="header-subtitle">Family Feeding Command Center</div>
+    </div>
+  </div>
+  <div class="header-date" id="headerDate"></div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('today')">📋 Today</button>
+  <button class="tab" onclick="switchTab('plan')">📖 The Plan</button>
+  <button class="tab" onclick="switchTab('cats')">🐱 Our Cats</button>
+  <button class="tab" onclick="switchTab('roles')">👨‍👩‍👧‍👦 Roles</button>
+</div>
+
+<div class="content">
+
+<!-- ===== TODAY ===== -->
+<div id="tab-today" class="tab-panel active">
+  <div class="streak-row" id="streakRow"></div>
+  <div class="section-title">🌅 Today's Feedings</div>
+  <div class="feeding-grid" id="feedingGrid"></div>
+  <div class="section-title">📝 Today's Log</div>
+  <div class="feed-log"><div id="feedLog"><div class="log-empty">No feedings logged yet today. You've got this! 🐾</div></div></div>
+</div>
+
+<!-- ===== PLAN ===== -->
+<div id="tab-plan" class="tab-panel">
+  <div class="plan-hero">
+    <div class="plan-hero-title">Why We're Changing How We Feed Our Cats</div>
+    <div class="plan-hero-sub">Several of our cats have gained serious weight from years of free-feeding. This is a health issue — not just a looks thing. The good news: we can fix it together, and our cats will be happier and healthier for it.</div>
+  </div>
+  <div class="warning-card">
+    <div class="warning-title">⚠️ The One Risk We Must Avoid: Hepatic Lipidosis</div>
+    <div class="warning-text">When overweight cats lose weight <strong>too fast</strong>, their bodies flood the liver with fat — a condition called <strong>hepatic lipidosis (fatty liver disease)</strong>. It can be fatal. This is why we go slow — no crash diets, no skipped meals, no sudden big cuts in portions. The goal is gradual, steady reduction over months. <strong>Penguin and Milo are most at risk.</strong><br><br>⛔ <strong>Critical:</strong> If either Penguin or Milo refuses food for <strong>24 hours</strong> at any point, stop the weight-loss plan and call the vet immediately. This is not an overreaction — it's the established veterinary protocol. Hepatic lipidosis can develop that fast in obese cats.<br><br>🩺 <strong>Before reducing any portions for Penguin or Milo, get a vet visit first.</strong> The Association for Pet Obesity Prevention explicitly states: never put an obese cat on a calorie-restricted diet without veterinary supervision. A vet can run bloodwork, establish a safe calorie target, and rule out underlying conditions — especially important for Penguin given her history.</div>
+  </div>
+  <div class="plan-grid">
+    <div class="info-card">
+      <div class="info-card-title">🎯 What We're Trying to Achieve</div>
+      <ul class="info-list">
+        <li>Stop Roscoe from being robbed — he's a growing kitten who needs every calorie</li>
+        <li>Get Penguin and Milo on a slow, safe weight-loss path</li>
+        <li>Move everyone from free-feeding to two structured meals per day</li>
+        <li>Give each cat their own space to eat without competition</li>
+        <li>Build a family habit that actually sticks long-term</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">🏠 Room Assignments</div>
+      <ul class="info-list">
+        <li><strong>Roscoe:</strong> Chris's room/office — door closed, 3× wet food daily</li>
+        <li><strong>Penguin:</strong> Aly's room — door closed at meals, 20–30 min then pick up</li>
+        <li><strong>Skittles:</strong> Elle's room — same as Penguin, Elle's responsibility</li>
+        <li><strong>Milo + Emmett:</strong> Bathroom or music room — isolated from Ice</li>
+        <li><strong>Ice:</strong> Laundry room — portioned, no more all-day access</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">🍽️ The Daily Schedule</div>
+      <ul class="info-list">
+        <li><strong>7:00 AM:</strong> Each cat goes to their room. Food down for <strong>20–30 minutes</strong>, then pick it up. Wet food (Roscoe) must always come up — bacteria grow fast. Dry food has more leeway but same rule applies for portion control.</li>
+        <li><strong>Noon (Roscoe only):</strong> Extra wet food — he's a kitten, he needs it</li>
+        <li><strong>6:00 PM:</strong> Evening meal. Same as morning. 20–30 minutes, then food up.</li>
+        <li>Water stays out all day for everyone</li>
+        <li>No exceptions. The begging will stop in about a week. Hold the line.</li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📦 Starting Portions</div>
+      <ul class="info-list">
+        <li><strong>Penguin:</strong> 🩺 <em>Vet visit required before any reduction.</em> Starting portion per the food label for her target weight. Safe loss: max 0.5–1 lb/month per veterinary research.</li>
+        <li><strong>Milo:</strong> 🩺 <em>Vet visit required before any reduction.</em> Same protocol. Safe loss: max 0.5–1 lb/month. Do not reduce based on guesswork.</li>
+        <li><strong>Skittles:</strong> ~⅓ cup dry per meal. Small-framed, easy to overfeed.</li>
+        <li><strong>Emmett:</strong> ~¼ cup dry per meal. Tiny guy.</li>
+        <li><strong>Ice:</strong> ~⅓ cup dry per meal. He's fine, just needs boundaries.</li>
+        <li><strong>Roscoe:</strong> ½–¾ can wet food 3× daily. DO NOT restrict him.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-title">📅 Phase Timeline</div>
+  <div class="timeline">
+    <div class="phase"><div class="phase-connector"><div class="phase-dot">1</div><div class="phase-line"></div></div>
+      <div class="phase-body"><div class="phase-title">Transition to Timed Meals</div><div class="phase-duration">Weeks 1–2</div>
+        <ul class="phase-items"><li>Remove all free-feed stations. Pick up every bowl left out.</li><li>Introduce morning and evening meal times — same portions as before, no reduction yet.</li><li>Close doors during every feeding. Non-negotiable.</li><li>Expect loud, annoying begging. Normal. It passes in 5–7 days.</li><li>Log every feeding. Build the habit before changing the diet.</li></ul></div></div>
+    <div class="phase"><div class="phase-connector"><div class="phase-dot">2</div><div class="phase-line"></div></div>
+      <div class="phase-body"><div class="phase-title">Begin Gradual Reduction — After Vet Visit</div><div class="phase-duration">Weeks 3–6</div>
+        <ul class="phase-items"><li>🩺 <strong>Get Penguin and Milo to the vet before this phase begins.</strong> Ask for a target weight and a daily calorie budget. This is non-negotiable per the Association for Pet Obesity Prevention.</li><li>Once vet-approved targets are in hand, begin reducing Penguin's and Milo's portions to hit the calorie target. Safe rate: no more than 0.5–1% of body weight per week.</li><li>Do not reduce Roscoe, Ice, or Emmett's portions.</li><li>If either Penguin or Milo refuses food for 24 hours: stop the diet and call the vet same day.</li><li>Watch for lethargy, vomiting, or hiding — all are warning signs to slow down.</li></ul></div></div>
+    <div class="phase"><div class="phase-connector"><div class="phase-dot">3</div><div class="phase-line"></div></div>
+      <div class="phase-body"><div class="phase-title">Assess & Adjust</div><div class="phase-duration">Months 2–3</div>
+        <ul class="phase-items"><li>Recheck with the vet — ideally weigh Penguin and Milo and compare to target. Adjust calorie budget if needed.</li><li>Continue gradual reductions within the safe 0.5–1 lb/month range. Adjust per vet guidance, not guesswork.</li><li>Consider transitioning Penguin and Milo to a prescription or OTC weight-management formula — these are calorie-calibrated and make portion math easier.</li><li>Roscoe transitions off kitten food around 12 months (Maine Coons: 15–18 months — confirm with your vet).</li></ul></div></div>
+    <div class="phase"><div class="phase-connector"><div class="phase-dot">4</div></div>
+      <div class="phase-body"><div class="phase-title">The New Normal</div><div class="phase-duration">Month 4+</div>
+        <ul class="phase-items"><li>Timed meals are just how the Bensons do cats now.</li><li>Keep logging. Streaks keep everyone honest.</li><li>Celebrate wins — even one pound lost for Penguin is huge for her joints.</li></ul></div></div>
+  </div>
+</div>
+
+<!-- ===== CATS ===== -->
+<div id="tab-cats" class="tab-panel">
+  <div class="cat-profiles-grid">
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-penguin-profile"></div>
+        <div><div class="profile-name">Penguin</div><div class="profile-breed">Black & White Tuxedo · ~8–9 yrs</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">~24–25 lbs</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--soft-red)">🔴 Urgent</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Aly's Room</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Partial vision</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Slow, steady weight loss — veterinary research supports no more than 0.5–1 lb/month as the safe range. <strong>Vet visit required before any calorie reduction begins.</strong> If she refuses food for 24 hours at any point during a diet, call the vet that same day. Door stays closed at meals so other cats can't steal her food.</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-milo-profile"></div>
+        <div><div class="profile-name">Milo</div><div class="profile-breed">Norwegian Forest Cat type · ~8–9 yrs</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">~19–20 lbs</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--soft-red)">🔴 Urgent</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Bathroom/Music</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Gaining trend</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Gradually reduce toward a healthy 12–14 lb range — but only under vet supervision. <strong>Vet visit required before calorie reduction begins.</strong> Safe rate is 0.5–1 lb/month per veterinary clinical research. If he refuses food for 24 hours during a diet, call the vet same day. Don't rush this — it took years to gain, it'll take a year to safely lose.</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-skittles-profile"></div>
+        <div><div class="profile-name">Skittles</div><div class="profile-breed">Orange Female Tabby · ~8–9 yrs</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">~14–15 lbs</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--muted-gold)">🟡 Caution</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Elle's Room</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Small frame</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Heavy for her frame — healthy weight is probably 9–10 lbs. Elle's job is keeping her door closed so other cats don't stress her out or steal her food.</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-emmett-profile"></div>
+        <div><div class="profile-name">Emmett</div><div class="profile-breed">White Doll-Face Persian · ~6 yrs</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">~7–8 lbs</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--muted-gold)">🟡 Monitor</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Shared Space</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Slight belly</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Not in crisis — but keep him from overeating. Portion control and structured meals should be enough. Keep that belly from growing.</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-ice-profile"></div>
+        <div><div class="profile-name">Ice</div><div class="profile-breed">Brown Tabby · ~3 yrs</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">Healthy</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--sage)">🟢 Good</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Shared Space</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Food thief 😅</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Stay healthy. The main job with Ice is stopping him from raiding everyone else's bowls — especially Roscoe's wet food. Room isolation at meal times is key.</div>
+    </div>
+
+    <div class="profile-card">
+      <div class="profile-header">
+        <div class="avatar-circle large" id="av-roscoe-profile"></div>
+        <div><div class="profile-name">Roscoe</div><div class="profile-breed">Maine Coon · ~4 months</div></div>
+      </div>
+      <div class="profile-stats">
+        <div class="profile-stat"><div class="stat-label">Est. Weight</div><div class="stat-value">Kitten!</div></div>
+        <div class="profile-stat"><div class="stat-label">Priority</div><div class="stat-value" style="color:var(--slate-blue)">🔵 Special</div></div>
+        <div class="profile-stat"><div class="stat-label">Location</div><div class="stat-value">Chris's Room</div></div>
+        <div class="profile-stat"><div class="stat-label">Special</div><div class="stat-value">Do NOT restrict</div></div>
+      </div>
+      <div class="profile-goal"><strong>Goal:</strong> Eat freely and grow! Royal Canin Babycat is right for now. 3× wet food daily, door closed every single time. Maine Coons don't fully mature until 18 months — don't rush adult food.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== ROLES ===== -->
+<div id="tab-roles" class="tab-panel">
+  <div class="plan-hero">
+    <div class="plan-hero-title">Everyone Has a Job</div>
+    <div class="plan-hero-sub">This only works if we all do our part. Nobody gets to opt out — even if the cats are being dramatic. Here's who owns what.</div>
+  </div>
+  <div class="roles-grid">
+    <div class="role-card">
+      <div class="role-avatar-wrap"><div class="avatar-circle xlarge" id="av-chris-role"></div></div>
+      <div class="role-name">Chris</div>
+      <ul class="role-tasks">
+        <li>Morning feeding coordinator — leads by example</li>
+        <li>Roscoe's primary feeder (wet food, 3× daily)</li>
+        <li>App maintenance and updates</li>
+        <li>🩺 Schedules vet visit for Penguin & Milo <strong>before Phase 2 begins</strong></li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-avatar-wrap"><div class="avatar-circle xlarge" id="av-aly-role"></div></div>
+      <div class="role-name">Aly</div>
+      <ul class="role-tasks">
+        <li>Penguin's keeper — morning and evening, 20–30 min only</li>
+        <li>Family accountability lead</li>
+        <li>Reports health concerns (lethargy, vomiting)</li>
+        <li>Evening backup when Chris isn't home</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-avatar-wrap"><div class="avatar-circle xlarge" id="av-evan-role"></div></div>
+      <div class="role-name">Evan</div>
+      <ul class="role-tasks">
+        <li>Milo & Emmett evening feeder</li>
+        <li>Laundry room station — put down, pick up after 20–30 min</li>
+        <li>Log every feeding (streaks don't lie!)</li>
+        <li>Optional: set up GitHub hosting for this app</li>
+      </ul>
+    </div>
+    <div class="role-card">
+      <div class="role-avatar-wrap"><div class="avatar-circle xlarge" id="av-elle-role"></div></div>
+      <div class="role-name">Elle</div>
+      <ul class="role-tasks">
+        <li>Skittles' keeper — her room, her responsibility</li>
+        <li>Keep bedroom door closed during meal times</li>
+        <li>Log Skittles' feedings and earn those streaks</li>
+        <li>Litter box check — bonus points!</li>
+      </ul>
+    </div>
+  </div>
+  <div class="section-title">🏆 Points & Streaks</div>
+  <div class="plan-grid">
+    <div class="info-card">
+      <div class="info-card-title">⭐ How Points Work</div>
+      <ul class="info-list">
+        <li>Log a feeding on time: <strong>+1 point</strong></li>
+        <li>Complete both meals in a day: <strong>+2 bonus</strong></li>
+        <li>Log a litter box cleaning: <strong>+1 point</strong></li>
+        <li>7-day streak: <strong>+5 bonus points</strong></li>
+        <li>30-day streak: <strong>+20 bonus points</strong></li>
+      </ul>
+    </div>
+    <div class="info-card">
+      <div class="info-card-title">📋 The Rules</div>
+      <ul class="info-list">
+        <li>A missed meal breaks your streak. Reset to zero — no exceptions.</li>
+        <li>Someone else can log for you if you're away, but they get the points.</li>
+        <li>The fridge shows everyone's streaks. Yes, everyone can see if you skipped.</li>
+        <li>Decide as a family what the points are worth — that part's up to you!</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+</div><!-- end content -->
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Who fed this cat?</div>
+    <div class="modal-question" id="modalQuestion"></div>
+    <div class="person-buttons" id="personButtons"></div>
+    <button class="modal-cancel" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== AVATARS =====
+const AVATARS = {
+  roscoe: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><circle cx="50" cy="52" r="30" fill="#4a4a4a"/><ellipse cx="50" cy="68" rx="26" ry="18" fill="#3a3a3a"/><polygon points="28,32 22,12 38,26" fill="#4a4a4a"/><polygon points="72,32 78,12 62,26" fill="#4a4a4a"/><polygon points="30,30 25,15 37,27" fill="#6a5a5a"/><polygon points="70,30 75,15 63,27" fill="#6a5a5a"/><line x1="24" y1="13" x2="22" y2="8" stroke="#3a3a3a" stroke-width="2"/><line x1="76" y1="13" x2="78" y2="8" stroke="#3a3a3a" stroke-width="2"/><circle cx="50" cy="48" r="24" fill="#525252"/><ellipse cx="50" cy="60" rx="14" ry="10" fill="#7a7a7a"/><circle cx="42" cy="44" r="6" fill="#f0a020"/><circle cx="58" cy="44" r="6" fill="#f0a020"/><circle cx="42" cy="44" r="3.5" fill="#1a1a1a"/><circle cx="58" cy="44" r="3.5" fill="#1a1a1a"/><circle cx="43.5" cy="42.5" r="1.2" fill="white"/><circle cx="59.5" cy="42.5" r="1.2" fill="white"/><ellipse cx="50" cy="51" rx="2.5" ry="1.8" fill="#d4748a"/><path d="M47,53 Q50,56 53,53" stroke="#555" stroke-width="1" fill="none"/><line x1="52" y1="51" x2="68" y2="48" stroke="#ccc" stroke-width="0.8"/><line x1="52" y1="52" x2="68" y2="52" stroke="#ccc" stroke-width="0.8"/><line x1="48" y1="51" x2="32" y2="48" stroke="#ccc" stroke-width="0.8"/><line x1="48" y1="52" x2="32" y2="52" stroke="#ccc" stroke-width="0.8"/></svg>`,
+  emmett: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="70" rx="30" ry="20" fill="#f0f0f0"/><ellipse cx="50" cy="58" rx="32" ry="16" fill="#e8e8e8"/><circle cx="50" cy="46" r="26" fill="#f5f5f5"/><path d="M24,46 Q20,38 26,30" stroke="#ddd" stroke-width="2.5" fill="none"/><path d="M76,46 Q80,38 74,30" stroke="#ddd" stroke-width="2.5" fill="none"/><polygon points="32,28 28,16 42,24" fill="#f0f0f0"/><polygon points="68,28 72,16 58,24" fill="#f0f0f0"/><polygon points="33,27 30,18 41,25" fill="#e0d0d0"/><polygon points="67,27 70,18 59,25" fill="#e0d0d0"/><circle cx="41" cy="44" r="7" fill="#5aaa5a"/><circle cx="59" cy="44" r="7" fill="#5aaa5a"/><circle cx="41" cy="44" r="4" fill="#1a1a1a"/><circle cx="59" cy="44" r="4" fill="#1a1a1a"/><circle cx="42.5" cy="42.5" r="1.5" fill="white"/><circle cx="60.5" cy="42.5" r="1.5" fill="white"/><ellipse cx="50" cy="52" rx="3" ry="2" fill="#d4a0a8"/><path d="M47,54.5 Q50,57 53,54.5" stroke="#aaa" stroke-width="1" fill="none"/><line x1="53" y1="52" x2="70" y2="49" stroke="#bbb" stroke-width="0.8"/><line x1="53" y1="53" x2="70" y2="54" stroke="#bbb" stroke-width="0.8"/><line x1="47" y1="52" x2="30" y2="49" stroke="#bbb" stroke-width="0.8"/><line x1="47" y1="53" x2="30" y2="54" stroke="#bbb" stroke-width="0.8"/></svg>`,
+  ice: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="70" rx="24" ry="18" fill="#8B7355"/><circle cx="50" cy="46" r="22" fill="#9B8365"/><path d="M38,30 Q42,26 46,30" stroke="#6B5335" stroke-width="2" fill="none"/><path d="M54,30 Q58,26 62,30" stroke="#6B5335" stroke-width="2" fill="none"/><path d="M44,34 L46,30 L50,34 L54,30 L56,34" stroke="#6B5335" stroke-width="1.5" fill="none"/><polygon points="30,30 24,14 40,26" fill="#9B8365"/><polygon points="70,30 76,14 60,26" fill="#9B8365"/><polygon points="31,29 26,16 39,26" fill="#c4a882"/><polygon points="69,29 74,16 61,26" fill="#c4a882"/><circle cx="42" cy="44" r="6.5" fill="#d4891a"/><circle cx="58" cy="44" r="6.5" fill="#d4891a"/><circle cx="42" cy="44" r="3.8" fill="#1a1a1a"/><circle cx="58" cy="44" r="3.8" fill="#1a1a1a"/><circle cx="43.5" cy="42.5" r="1.3" fill="white"/><circle cx="59.5" cy="42.5" r="1.3" fill="white"/><ellipse cx="50" cy="51" rx="2.5" ry="1.8" fill="#d4748a"/><path d="M46,54 Q50,57 54,54" stroke="#7a5a5a" stroke-width="1.2" fill="none"/><line x1="52" y1="51" x2="70" y2="47" stroke="#ddd" stroke-width="0.8"/><line x1="52" y1="52.5" x2="70" y2="53" stroke="#ddd" stroke-width="0.8"/><line x1="48" y1="51" x2="30" y2="47" stroke="#ddd" stroke-width="0.8"/><line x1="48" y1="52.5" x2="30" y2="53" stroke="#ddd" stroke-width="0.8"/><ellipse cx="50" cy="74" rx="14" ry="10" fill="#c4b090"/></svg>`,
+  milo: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="72" rx="34" ry="22" fill="#7a5a3a"/><ellipse cx="50" cy="60" rx="36" ry="20" fill="#a0805a"/><ellipse cx="50" cy="64" rx="18" ry="14" fill="#f0e8d8"/><circle cx="50" cy="44" r="26" fill="#8a6a4a"/><ellipse cx="30" cy="50" rx="12" ry="10" fill="#9a7a5a"/><ellipse cx="70" cy="50" rx="12" ry="10" fill="#9a7a5a"/><path d="M36,28 Q40,22 44,28" stroke="#5a3a1a" stroke-width="2" fill="none"/><path d="M56,28 Q60,22 64,28" stroke="#5a3a1a" stroke-width="2" fill="none"/><polygon points="28,28 20,10 40,22" fill="#8a6a4a"/><polygon points="72,28 80,10 60,22" fill="#8a6a4a"/><polygon points="29,27 22,12 39,23" fill="#c4a070"/><polygon points="71,27 78,12 61,23" fill="#c4a070"/><line x1="22" y1="11" x2="19" y2="6" stroke="#6a4a2a" stroke-width="2"/><line x1="78" y1="11" x2="81" y2="6" stroke="#6a4a2a" stroke-width="2"/><circle cx="41" cy="42" r="7" fill="#8ab820"/><circle cx="59" cy="42" r="7" fill="#8ab820"/><circle cx="41" cy="42" r="4" fill="#1a1a1a"/><circle cx="59" cy="42" r="4" fill="#1a1a1a"/><circle cx="42.5" cy="40.5" r="1.5" fill="white"/><circle cx="60.5" cy="40.5" r="1.5" fill="white"/><ellipse cx="50" cy="50" rx="3" ry="2" fill="#d4748a"/><path d="M47,52.5 Q50,55.5 53,52.5" stroke="#8a6a5a" stroke-width="1.2" fill="none"/><line x1="53" y1="50" x2="72" y2="46" stroke="#ddd" stroke-width="0.9"/><line x1="53" y1="51.5" x2="72" y2="52" stroke="#ddd" stroke-width="0.9"/><line x1="47" y1="50" x2="28" y2="46" stroke="#ddd" stroke-width="0.9"/><line x1="47" y1="51.5" x2="28" y2="52" stroke="#ddd" stroke-width="0.9"/></svg>`,
+  penguin: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="72" rx="32" ry="22" fill="#1a1a1a"/><ellipse cx="50" cy="68" rx="20" ry="18" fill="#f5f5f5"/><circle cx="50" cy="44" r="26" fill="#1a1a1a"/><ellipse cx="50" cy="50" rx="18" ry="16" fill="#f0f0f0"/><polygon points="28,26 22,10 40,22" fill="#1a1a1a"/><polygon points="72,26 78,10 60,22" fill="#1a1a1a"/><circle cx="41" cy="42" r="7" fill="#d4891a"/><circle cx="59" cy="42" r="7" fill="#d4891a"/><circle cx="41" cy="42" r="4.2" fill="#1a1a1a"/><circle cx="59" cy="42" r="4.2" fill="#1a1a1a"/><circle cx="42.5" cy="40.5" r="1.5" fill="white"/><circle cx="60.5" cy="40.5" r="1.5" fill="white"/><ellipse cx="50" cy="51" rx="2.8" ry="2" fill="#e8a0b0"/><path d="M47,53.5 Q50,56 53,53.5" stroke="#aaa" stroke-width="1" fill="none"/><ellipse cx="40" cy="52" rx="5" ry="3.5" fill="#f5f5f5"/><ellipse cx="60" cy="52" rx="5" ry="3.5" fill="#f5f5f5"/><line x1="53" y1="51" x2="70" y2="47" stroke="#888" stroke-width="0.9"/><line x1="53" y1="52.5" x2="70" y2="53" stroke="#888" stroke-width="0.9"/><line x1="47" y1="51" x2="30" y2="47" stroke="#888" stroke-width="0.9"/><line x1="47" y1="52.5" x2="30" y2="53" stroke="#888" stroke-width="0.9"/><ellipse cx="34" cy="88" rx="8" ry="5" fill="#f5f5f5"/><ellipse cx="66" cy="88" rx="8" ry="5" fill="#f5f5f5"/></svg>`,
+  skittles: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="72" rx="26" ry="18" fill="#e07a30"/><ellipse cx="50" cy="74" rx="16" ry="12" fill="#f0a060"/><circle cx="50" cy="44" r="24" fill="#e88030"/><path d="M36,28 Q40,22 44,28" stroke="#b05010" stroke-width="2.2" fill="none"/><path d="M56,28 Q60,22 64,28" stroke="#b05010" stroke-width="2.2" fill="none"/><path d="M44,26 Q50,20 56,26" stroke="#b05010" stroke-width="2" fill="none"/><path d="M43,34 L45,29 L50,33 L55,29 L57,34" stroke="#b05010" stroke-width="1.8" fill="none"/><polygon points="30,28 24,12 42,24" fill="#e07a30"/><polygon points="70,28 76,12 58,24" fill="#e07a30"/><polygon points="31,27 26,14 40,25" fill="#f0b080"/><polygon points="69,27 74,14 60,25" fill="#f0b080"/><circle cx="40" cy="44" r="8" fill="#3aaa4a"/><circle cx="60" cy="44" r="8" fill="#3aaa4a"/><circle cx="40" cy="44" r="5" fill="#1a1a1a"/><circle cx="60" cy="44" r="5" fill="#1a1a1a"/><circle cx="41.5" cy="42" r="2" fill="white"/><circle cx="61.5" cy="42" r="2" fill="white"/><ellipse cx="50" cy="53" rx="2.8" ry="2" fill="#e8a0b0"/><path d="M47,55.5 Q50,58 53,55.5" stroke="#c06030" stroke-width="1.2" fill="none"/><line x1="53" y1="53" x2="74" y2="48" stroke="white" stroke-width="1"/><line x1="53" y1="54.5" x2="74" y2="55" stroke="white" stroke-width="1"/><line x1="47" y1="53" x2="26" y2="48" stroke="white" stroke-width="1"/><line x1="47" y1="54.5" x2="26" y2="55" stroke="white" stroke-width="1"/></svg>`,
+  chris: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="40" y="74" width="20" height="16" rx="4" fill="#d4a882"/><rect x="28" y="82" width="44" height="18" rx="6" fill="#c8c8c8"/><ellipse cx="50" cy="48" rx="26" ry="30" fill="#d4a882"/><ellipse cx="50" cy="24" rx="24" ry="12" fill="#888"/><path d="M32,28 Q36,22 42,24" stroke="#ccc" stroke-width="2.5" fill="none"/><path d="M58,24 Q64,22 68,28" stroke="#ccc" stroke-width="2.5" fill="none"/><ellipse cx="26" cy="32" rx="6" ry="8" fill="#d4a882"/><ellipse cx="74" cy="32" rx="6" ry="8" fill="#d4a882"/><ellipse cx="24" cy="50" rx="5" ry="7" fill="#c4987a"/><ellipse cx="76" cy="50" rx="5" ry="7" fill="#c4987a"/><ellipse cx="40" cy="46" rx="7" ry="5.5" fill="white"/><ellipse cx="60" cy="46" rx="7" ry="5.5" fill="white"/><circle cx="40" cy="46" r="3.5" fill="#5a7a9a"/><circle cx="60" cy="46" r="3.5" fill="#5a7a9a"/><circle cx="41" cy="44.5" r="1.2" fill="#1a1a1a"/><circle cx="61" cy="44.5" r="1.2" fill="#1a1a1a"/><circle cx="41.5" cy="44" r="0.6" fill="white"/><circle cx="61.5" cy="44" r="0.6" fill="white"/><path d="M33,40 Q40,37 47,40" stroke="#666" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M53,40 Q60,37 67,40" stroke="#666" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="54" rx="4" ry="3" fill="#c08868"/><circle cx="47" cy="55" r="2" fill="#b07858"/><circle cx="53" cy="55" r="2" fill="#b07858"/><ellipse cx="50" cy="68" rx="22" ry="14" fill="#888"/><path d="M34,64 Q40,68 46,66" stroke="#ccc" stroke-width="2" fill="none"/><path d="M54,66 Q60,68 66,64" stroke="#ccc" stroke-width="2" fill="none"/><path d="M38,70 Q50,75 62,70" stroke="#bbb" stroke-width="2" fill="none"/><path d="M40,65 Q50,72 60,65" stroke="#8a5a4a" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  aly: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="55" rx="32" ry="44" fill="#2a1a0a"/><rect x="42" y="74" width="16" height="14" rx="4" fill="#d4a882"/><rect x="26" y="82" width="48" height="18" rx="6" fill="#f0ece0"/><ellipse cx="50" cy="48" rx="24" ry="28" fill="#d4a882"/><ellipse cx="50" cy="26" rx="24" ry="14" fill="#2a1a0a"/><ellipse cx="22" cy="52" rx="10" ry="24" fill="#2a1a0a"/><ellipse cx="78" cy="52" rx="10" ry="24" fill="#2a1a0a"/><ellipse cx="26" cy="50" rx="5" ry="7" fill="#c4987a"/><ellipse cx="74" cy="50" rx="5" ry="7" fill="#c4987a"/><path d="M36,78 Q50,84 64,78" stroke="#d4a020" stroke-width="2" fill="none"/><circle cx="50" cy="83" r="3" fill="#d4a020"/><ellipse cx="40" cy="46" rx="7" ry="5.5" fill="white"/><ellipse cx="60" cy="46" rx="7" ry="5.5" fill="white"/><circle cx="40" cy="46" r="4" fill="#3a2a1a"/><circle cx="60" cy="46" r="4" fill="#3a2a1a"/><circle cx="41" cy="44.5" r="1.5" fill="#1a0a0a"/><circle cx="61" cy="44.5" r="1.5" fill="#1a0a0a"/><circle cx="41.5" cy="44" r="0.7" fill="white"/><circle cx="61.5" cy="44" r="0.7" fill="white"/><path d="M33,39 Q40,36 47,39" stroke="#2a1a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M53,39 Q60,36 67,39" stroke="#2a1a0a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="53" rx="3.5" ry="2.5" fill="#c08868"/><path d="M38,63 Q50,72 62,63" stroke="#8a4a3a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="60" rx="6" ry="4" fill="#e8a898" opacity="0.5"/><ellipse cx="66" cy="60" rx="6" ry="4" fill="#e8a898" opacity="0.5"/></svg>`,
+  evan: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><rect x="41" y="74" width="18" height="14" rx="4" fill="#d4b090"/><rect x="26" y="82" width="48" height="18" rx="6" fill="#5080c0"/><ellipse cx="50" cy="48" rx="24" ry="28" fill="#d4b090"/><ellipse cx="50" cy="26" rx="26" ry="16" fill="#1a1a1a"/><ellipse cx="36" cy="22" rx="10" ry="8" fill="#1a1a1a"/><ellipse cx="64" cy="22" rx="10" ry="8" fill="#1a1a1a"/><ellipse cx="50" cy="18" rx="12" ry="8" fill="#222"/><path d="M36,30 Q42,26 48,30" stroke="#1a1a1a" stroke-width="3" fill="none"/><path d="M52,29 Q58,25 64,29" stroke="#1a1a1a" stroke-width="3" fill="none"/><ellipse cx="26" cy="50" rx="5" ry="7" fill="#c4a070"/><ellipse cx="74" cy="50" rx="5" ry="7" fill="#c4a070"/><ellipse cx="40" cy="47" rx="7" ry="5" fill="white"/><ellipse cx="60" cy="47" rx="7" ry="5" fill="white"/><circle cx="40" cy="47" r="3.5" fill="#5a4a3a"/><circle cx="60" cy="47" r="3.5" fill="#5a4a3a"/><circle cx="41" cy="45.5" r="1.2" fill="#1a1a1a"/><circle cx="61" cy="45.5" r="1.2" fill="#1a1a1a"/><circle cx="41.5" cy="45" r="0.6" fill="white"/><circle cx="61.5" cy="45" r="0.6" fill="white"/><path d="M33,41 Q40,38 47,41" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M53,41 Q60,38 67,41" stroke="#1a1a1a" stroke-width="2.5" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="54" rx="3.5" ry="2.5" fill="#c09870"/><path d="M42,63 Q50,68 58,63" stroke="#a07050" stroke-width="2" fill="none" stroke-linecap="round"/></svg>`,
+  elle: `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="56" rx="30" ry="42" fill="#c4904a"/><rect x="42" y="74" width="16" height="14" rx="4" fill="#e0b890"/><rect x="26" y="82" width="48" height="18" rx="6" fill="#f0f0f0"/><ellipse cx="50" cy="48" rx="24" ry="27" fill="#e0b890"/><ellipse cx="50" cy="26" rx="25" ry="14" fill="#c4904a"/><ellipse cx="24" cy="52" rx="9" ry="22" fill="#c4904a"/><ellipse cx="76" cy="52" rx="9" ry="22" fill="#c4904a"/><ellipse cx="27" cy="50" rx="5" ry="7" fill="#d0a070"/><ellipse cx="73" cy="50" rx="5" ry="7" fill="#d0a070"/><ellipse cx="40" cy="46" rx="7.5" ry="6" fill="white"/><ellipse cx="60" cy="46" rx="7.5" ry="6" fill="white"/><circle cx="40" cy="46" r="4" fill="#7a6a5a"/><circle cx="60" cy="46" r="4" fill="#7a6a5a"/><circle cx="41" cy="44.5" r="1.5" fill="#1a1a1a"/><circle cx="61" cy="44.5" r="1.5" fill="#1a1a1a"/><circle cx="41.5" cy="44" r="0.7" fill="white"/><circle cx="61.5" cy="44" r="0.7" fill="white"/><path d="M33,39 Q40,36 47,39" stroke="#a07840" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M53,39 Q60,36 67,39" stroke="#a07840" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="53" rx="3" ry="2" fill="#d09870"/><path d="M40,63 Q50,70 60,63" stroke="#b07050" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="58" rx="6" ry="4" fill="#e8a898" opacity="0.5"/><ellipse cx="66" cy="58" rx="6" ry="4" fill="#e8a898" opacity="0.5"/></svg>`
+};
+
+function setAvatar(id, key) {
+  const el = document.getElementById(id);
+  if (el && AVATARS[key]) el.innerHTML = AVATARS[key];
+}
+
+// ===== DATA =====
+const CATS = [
+  { id:'penguin', name:'Penguin', avatarKey:'penguin', breed:'Tuxedo · ~8–9 yrs', status:'urgent', badge:'Urgent', note:'Partial vision. Close door at meals. 20–30 min only — pick up food after. Vet visit required before any calorie reduction.', room:"Aly's Room", meals:['morning','evening'], portionPct:85, portionClass:'urgent' },
+  { id:'milo', name:'Milo', avatarKey:'milo', breed:'Forest Cat type · ~8–9 yrs', status:'urgent', badge:'Urgent', note:'Keep away from Ice at meals. Vet visit required before any calorie reduction. Go slow — max 0.5–1 lb/month.', room:'Bathroom / Music Room', meals:['morning','evening'], portionPct:85, portionClass:'urgent' },
+  { id:'skittles', name:'Skittles', avatarKey:'skittles', breed:'Orange Tabby · ~8–9 yrs', status:'caution', badge:'Caution', note:'Small frame, big appetite. Elle keeps her door closed.', room:"Elle's Room", meals:['morning','evening'], portionPct:70, portionClass:'caution' },
+  { id:'emmett', name:'Emmett', avatarKey:'emmett', breed:'Persian · ~6 yrs', status:'caution', badge:'Monitor', note:"Smallest cat. Portion control is enough — don't let him graze others' bowls.", room:'Shared Space', meals:['morning','evening'], portionPct:60, portionClass:'caution' },
+  { id:'ice', name:'Ice', avatarKey:'ice', breed:'Brown Tabby · ~3 yrs', status:'good', badge:'Good', note:"Food thief! Keep him from others' bowls. He's healthy — just needs boundaries.", room:'Shared Space', meals:['morning','evening'], portionPct:50, portionClass:'' },
+  { id:'roscoe', name:'Roscoe', avatarKey:'roscoe', breed:'Maine Coon · ~4 months', status:'kitten', badge:'Kitten', note:'DO NOT restrict. 3 meals/day. Close door every time — others steal his wet food.', room:"Chris's Room", meals:['morning','midday','evening'], portionPct:100, portionClass:'' }
+];
+
+const PEOPLE = [
+  { name:'Chris', avatarKey:'chris' },
+  { name:'Aly', avatarKey:'aly' },
+  { name:'Evan', avatarKey:'evan' },
+  { name:'Elle', avatarKey:'elle' }
+];
+
+const MEAL_LABELS = { morning:'🌅 Morning', midday:'☀️ Midday', evening:'🌙 Evening' };
+const MEAL_TIMES = { morning:'7:00 AM', midday:'12:00 PM', evening:'6:00 PM' };
+
+// ===== STATE =====
+function getTodayKey() { const d=new Date(); return `feedings_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`; }
+function loadState() { try { const r=localStorage.getItem(getTodayKey()); return r?JSON.parse(r):{} } catch(e){return{}} }
+function saveState(s) { try { localStorage.setItem(getTodayKey(),JSON.stringify(s)); } catch(e){} }
+function loadStreaks() { const s={}; PEOPLE.forEach(p=>{ try{s[p.name]=parseInt(localStorage.getItem('streak_'+p.name)||'0')}catch(e){s[p.name]=0} }); return s; }
+function updateStreak(person) {
+  try {
+    const today=getTodayKey();
+    const last=localStorage.getItem('lastfed_'+person);
+    const d=new Date(); d.setDate(d.getDate()-1);
+    const yesterday=`feedings_${d.getFullYear()}_${d.getMonth()}_${d.getDate()}`;
+    let streak=parseInt(localStorage.getItem('streak_'+person)||'0');
+    if(last===yesterday||last===today){ if(last!==today)streak++; } else { streak=1; }
+    localStorage.setItem('streak_'+person,streak);
+    localStorage.setItem('lastfed_'+person,today);
+  } catch(e){}
+}
+function loadLog() { try{const r=localStorage.getItem('log_'+getTodayKey());return r?JSON.parse(r):[]}catch(e){return[]} }
+function appendLog(e) { try{const l=loadLog();l.unshift(e);localStorage.setItem('log_'+getTodayKey(),JSON.stringify(l.slice(0,50)));}catch(e){} }
+
+// ===== MODAL =====
+let pendingFeed=null;
+function openModal(catId,meal) {
+  pendingFeed={catId,meal};
+  const cat=CATS.find(c=>c.id===catId);
+  document.getElementById('modalTitle').textContent=`Who fed ${cat.name}?`;
+  document.getElementById('modalQuestion').textContent=`${MEAL_LABELS[meal]} — ${MEAL_TIMES[meal]}`;
+  const btns=document.getElementById('personButtons');
+  btns.innerHTML=PEOPLE.map(p=>`<button class="person-btn" onclick="confirmFeed('${p.name}')"><div class="avatar-circle small" style="margin:0 auto">${AVATARS[p.avatarKey]}</div>${p.name}</button>`).join('');
+  document.getElementById('modalOverlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); pendingFeed=null; }
+function confirmFeed(person) {
+  if(!pendingFeed) return;
+  const {catId,meal}=pendingFeed;
+  const state=loadState();
+  if(!state[catId]) state[catId]={};
+  const now=new Date();
+  const timeStr=now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  state[catId][meal]={person,time:timeStr};
+  saveState(state);
+  updateStreak(person);
+  const cat=CATS.find(c=>c.id===catId);
+  appendLog({person,cat:cat.name,meal:MEAL_LABELS[meal],time:timeStr});
+  closeModal();
+  renderToday();
+  showToast(`${cat.name} fed by ${person}! ✓`);
+}
+
+// ===== RENDER =====
+function renderToday() {
+  const state=loadState();
+  const streaks=loadStreaks();
+  const log=loadLog();
+
+  // Streaks
+  document.getElementById('streakRow').innerHTML=PEOPLE.map(p=>{
+    const s=streaks[p.name]||0;
+    const dots=Array.from({length:7},(_,i)=>`<div class="streak-dot${i<Math.min(s,7)?' filled':''}"></div>`).join('');
+    return `<div class="streak-card">
+      <div class="streak-top"><div class="avatar-circle small">${AVATARS[p.avatarKey]}</div><div><div class="streak-name">${p.name}</div><div class="streak-number">${s}</div><div class="streak-label">day streak</div></div></div>
+      <div class="streak-dots">${dots}</div></div>`;
+  }).join('');
+
+  // Cat cards
+  document.getElementById('feedingGrid').innerHTML=CATS.map(cat=>{
+    const cs=state[cat.id]||{};
+    const slots=cat.meals.map(meal=>{
+      const fed=cs[meal];
+      const full=cat.meals.length===1?' meal-slot-full':'';
+      return `<div class="meal-slot${fed?' fed':''}${full}"${!fed?` onclick="openModal('${cat.id}','${meal}')"`:''}>
+        <div class="slot-label">${MEAL_LABELS[meal]}</div>
+        <div class="slot-icon">${fed?'✅':'🍽️'}</div>
+        <div class="slot-time">${MEAL_TIMES[meal]}</div>
+        ${fed?`<div class="slot-fed-by">${fed.person} · ${fed.time}</div>`:''}
+      </div>`;
+    }).join('');
+    return `<div class="cat-card ${cat.status}">
+      <div class="cat-header">
+        <div class="avatar-circle" style="width:48px;height:48px">${AVATARS[cat.avatarKey]}</div>
+        <div class="cat-info"><div class="cat-name">${cat.name}</div><div class="cat-meta">${cat.breed}</div></div>
+        <div class="status-badge badge-${cat.status}">${cat.badge}</div>
+      </div>
+      <div class="cat-note">${cat.note}</div>
+      <div class="meal-slots">${slots}</div>
+      <div class="portion-bar"><div class="portion-label">Portion</div><div class="portion-track"><div class="portion-fill ${cat.portionClass}" style="width:${cat.portionPct}%"></div></div></div>
+      <div class="room-tag">📍 ${cat.room}</div>
+    </div>`;
+  }).join('');
+
+  // Log
+  const fl=document.getElementById('feedLog');
+  fl.innerHTML=log.length===0
+    ?'<div class="log-empty">No feedings logged yet today. You\'ve got this! 🐾</div>'
+    :log.map(e=>`<div class="log-entry"><div class="log-who">${e.person}</div><div class="log-action">fed ${e.cat} — ${e.meal}</div><div class="log-time">${e.time}</div></div>`).join('');
+}
+
+function renderAvatars() {
+  // Profile tab
+  CATS.forEach(c=>setAvatar(`av-${c.id}-profile`,c.avatarKey));
+  // Roles tab
+  setAvatar('av-chris-role','chris');
+  setAvatar('av-aly-role','aly');
+  setAvatar('av-evan-role','evan');
+  setAvatar('av-elle-role','elle');
+}
+
+// ===== TABS =====
+function switchTab(name) {
+  document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  document.querySelectorAll('.tab').forEach(t=>{if(t.getAttribute('onclick').includes(name))t.classList.add('active');});
+}
+
+// ===== TOAST =====
+function showToast(msg) { const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show'); setTimeout(()=>t.classList.remove('show'),2800); }
+
+// ===== DATE =====
+function updateDate() {
+  const now=new Date();
+  document.getElementById('headerDate').innerHTML=now.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})+'<br>'+now.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+}
+
+updateDate();
+setInterval(updateDate,30000);
+renderToday();
+renderAvatars();
+</script>
+</body>
+</html>
